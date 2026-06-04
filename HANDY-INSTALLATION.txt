@@ -1,0 +1,76 @@
+============================================================
+  KIOSK-KASSE  ->  ALS APP AUFS HANDY (offline, ohne PC)
+============================================================
+
+Ziel: Die Kasse liegt als App auf dem Startbildschirm, startet
+offline und speichert alle Daten direkt im Handy. Nach der
+Installation wird KEIN PC und KEIN Internet mehr gebraucht.
+
+WARUM EINMALIG HOCHLADEN?
+-------------------------
+Ein Handy darf eine App nur dann offline installieren, wenn sie
+über eine sichere Adresse (https://...) geladen wird. Über den
+PC im WLAN (http://192.168...) erlauben Android und iPhone das
+NICHT. Deshalb legen wir die App EINMAL auf einen kostenlosen
+Webspeicher. Danach ist sie installiert und laeuft offline.
+
+
+============================================================
+  WEG A (empfohlen, am einfachsten): Netlify Drop
+============================================================
+1. Am PC im Browser oeffnen:   https://app.netlify.com/drop
+2. Kostenlos anmelden (E-Mail oder Google/GitHub) - dauert 1 Min.
+3. Den GANZEN Ordner "Kiosk-Kasse" per Drag & Drop in das
+   gestrichelte Feld ziehen.
+4. Netlify zeigt nach wenigen Sekunden eine Adresse wie
+   https://zufallsname-12345.netlify.app
+   -> Diese Adresse ist deine App. (Du kannst den Namen in den
+      Netlify-Einstellungen aendern.)
+
+AM HANDY:
+5. Diese https-Adresse im Browser oeffnen:
+   - Android (Chrome): Menue (drei Punkte) -> "App installieren"
+     bzw. "Zum Startbildschirm hinzufuegen".
+   - iPhone (Safari):  Teilen-Symbol -> "Zum Home-Bildschirm".
+6. Fertig. Die App liegt jetzt als Icon auf dem Startbildschirm,
+   startet im Vollbild und funktioniert offline.
+
+TIPP: Einmal mit Internet oeffnen, damit alles geladen/gecacht
+wird. Danach laeuft sie ohne Internet.
+
+
+============================================================
+  WEG B: GitHub Pages (wenn du ein GitHub-Konto hast)
+============================================================
+1. Neues Repository anlegen (z.B. "kiosk-kasse").
+2. Alle Dateien aus dem Ordner hochladen.
+3. Settings -> Pages -> Branch "main" / Ordner "root" -> Save.
+4. Nach 1-2 Min erscheint die Adresse
+   https://DEINNAME.github.io/kiosk-kasse/
+5. Diese am Handy oeffnen und wie oben installieren.
+
+(Wenn du moechtest, richte ich dir Weg B gemeinsam ein.)
+
+
+============================================================
+  WICHTIG ZU DEN DATEN
+============================================================
+- Daten (Produkte, Preise, Verkaeufe, Bestand, Rechnungen)
+  liegen lokal im Handy (IndexedDB) und bleiben nach App-
+  Schliessen und Handy-Neustart erhalten.
+- Jede Adresse/jedes Geraet hat einen EIGENEN Datenspeicher.
+  Die Test-Daten vom PC sind also NICHT automatisch im Handy.
+  -> Auf dem Handy einmal Produkte anlegen ODER unter "Excel"
+     deine Liste importieren.
+- Sichern/Weitergeben: unter "Excel" jederzeit als
+  Excel, PDF oder CSV exportieren (geht auch offline).
+- Auf ein neues Handy umziehen: alte App "Excel exportieren",
+  neue App "Excel/CSV importieren".
+
+
+============================================================
+  NUR AM PC TESTEN (ohne Hochladen)
+============================================================
+Doppelklick auf index.html  ODER  "Kiosk starten.bat".
+Hinweis: Die echte App-Installation/Offline-Funktion am Handy
+geht nur ueber die https-Adresse (Weg A oder B).

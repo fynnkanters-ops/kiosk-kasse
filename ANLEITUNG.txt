@@ -1,0 +1,103 @@
+============================================================
+  KIOSK-KASSE  –  Anleitung
+============================================================
+
+WAS IST DAS?
+------------
+Eine einfache Kasse für deinen Kiosk:
+- Produkte per großen +/- Tasten in den Verkauf eintragen
+- Summe wird automatisch berechnet
+- "Verkauf abschließen" zieht die Menge vom Bestand ab
+- Nachbestell-Liste aktualisiert sich automatisch
+- Produkte, Preise und Bestände jederzeit änderbar
+- Verkauf auf benennbare Rechnungen buchen (Deckel/Tab)
+- Export als Excel, PDF oder CSV (auch offline)
+
+Die Daten werden direkt im Gerät gespeichert (IndexedDB) und
+bleiben nach App-Schließen und Geräte-Neustart erhalten.
+Die App läuft komplett OFFLINE - kein Internet nötig.
+
+
+============================================================
+  1) ALS APP AUFS HANDY (offline, ohne PC)
+============================================================
+Das ist der eigentliche Betrieb.
+-> Siehe Datei  HANDY-INSTALLATION.txt  (Schritt-für-Schritt).
+
+Kurz: App einmal auf einen kostenlosen https-Webspeicher legen
+(z.B. Netlify Drop), dann am Handy "Zum Startbildschirm
+hinzufügen". Danach läuft sie offline, alle Daten im Handy.
+
+Hinweis: Eine echte App-Installation (offline) ist am Handy nur
+über eine sichere https-Adresse möglich - nicht über den PC im
+WLAN. Den Grund und die genauen Schritte erklärt HANDY-INSTALLATION.txt.
+
+
+============================================================
+  2) SCHNELL AM PC TESTEN
+============================================================
+Doppelklick auf  index.html   (öffnet die Kasse im Browser)
+ODER  "Kiosk starten.bat"      (lokaler Server, auch fürs WLAN)
+
+Gut zum Ausprobieren. Für die richtige Handy-App siehe Punkt 1.
+
+
+============================================================
+  3) EXPORT (Excel / PDF / CSV)  +  IMPORT
+============================================================
+Reiter "Excel" in der App (alles funktioniert OFFLINE):
+
+EXPORT:
+- Excel (.xlsx): vier Reiter (Produkte, Nachbestellung,
+  Verkäufe, Offene Rechnungen) mit fertigen Berechnungen.
+- PDF-Bericht: druckfertige Übersicht.
+- CSV: Verkäufe bzw. Produkte (öffnet jede Tabellenkalkulation).
+
+IMPORT:
+- "Excel/CSV importieren": liest deine vorhandene Liste ein.
+  Erkannt werden Spalten wie "Produkt", "Preis", "Bestand",
+  "Mindestbestand".
+- "Leere Vorlage": zeigt dir das erwartete Format.
+
+AUTO-SPEICHERN (nur am PC mit Chrome/Edge):
+  "Mit Excel-Datei verbinden" -> einmal eine .xlsx wählen.
+  Danach wird diese Datei bei jedem Verkauf automatisch aktualisiert.
+  (Am Handy nicht nötig -> dort einfach "Exportieren" nutzen.)
+
+
+============================================================
+  4) PRODUKTE / PREISE ÄNDERN
+============================================================
+Reiter "Produkte":
+- "+ Produkt hinzufügen"
+- Name, Preis, Bestand und Mindestbestand direkt eintippen
+  (wird sofort gespeichert)
+- "Mindest" = Mindestbestand. Fällt der Bestand darauf oder
+  darunter, taucht das Produkt automatisch in "Nachbestellen" auf.
+
+
+============================================================
+  5) AUF RECHNUNG BUCHEN (Deckel / Tab)
+============================================================
+In der Kasse gibt es neben "Bezahlen" den Button "Auf Rechnung":
+
+1. Artikel mit +/- wählen.
+2. "Auf Rechnung" tippen.
+3. Bestehende Rechnung antippen ODER einen Namen für eine
+   neue Rechnung eingeben (z.B. "Tisch 3" oder "Flight Müller").
+
+- Der Bestand wird sofort reduziert (Ware ist raus).
+- Die Posten sammeln sich auf der Rechnung – du kannst jederzeit
+  weitere Artikel auf denselben Namen buchen.
+- Reiter "Rechnung": zeigt alle offenen Rechnungen mit Summe.
+  Mit "Bezahlt" wird eine Rechnung endgültig verbucht.
+- Im Excel-Export: Reiter "Verkäufe" hat die Spalten
+  Rechnung + Status, plus ein Reiter "Offene Rechnungen".
+
+
+============================================================
+  TIPP: KIOSK-MODUS (PC im Vollbild)
+============================================================
+Im Browser einfach F11 drücken = Vollbild.
+
+Fragen oder Wünsche? Einfach Bescheid geben.

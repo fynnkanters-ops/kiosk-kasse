@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kiosk">
+  <title>Kiosk-Kasse</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand" id="shopName">Kiosk</div>
+    <div class="cart-total" id="cartTotal">0,00&nbsp;€</div>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="nav">
+    <button data-nav="kasse" class="active"><span class="ic">🛒</span><span class="lb">Kasse</span></button>
+    <button data-nav="rechnungen"><span class="ic">🧾</span><span class="lb">Rechnung</span><span class="badge" id="invoiceBadge" hidden>0</span></button>
+    <button data-nav="nachbestellung"><span class="ic">📋</span><span class="lb">Bestellen</span><span class="badge" id="reorderBadge" hidden>0</span></button>
+    <button data-nav="produkte"><span class="ic">✏️</span><span class="lb">Produkte</span></button>
+    <button data-nav="excel"><span class="ic">📊</span><span class="lb">Excel</span></button>
+  </nav>
+
+  <div id="toast"></div>
+  <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/jspdf.plugin.autotable.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
