@@ -2,9 +2,32 @@
   KIOSK-KASSE  ->  ALS APP AUFS HANDY (offline, ohne PC)
 ============================================================
 
+DEINE APP-ADRESSE (bereits online, HTTPS):
+
+   https://fynnkanters-ops.github.io/kiosk-kasse/
+
+-> Diese Adresse einfach am Handy oeffnen und installieren
+   (siehe "AM HANDY" weiter unten). Fertig.
+
 Ziel: Die Kasse liegt als App auf dem Startbildschirm, startet
 offline und speichert alle Daten direkt im Handy. Nach der
 Installation wird KEIN PC und KEIN Internet mehr gebraucht.
+
+
+============================================================
+  SO INSTALLIERST DU ES (am Handy)
+============================================================
+1. Handy-Browser oeffnen und eingeben:
+   https://fynnkanters-ops.github.io/kiosk-kasse/
+2. Einmal mit Internet laden (laedt + speichert die App).
+3. Installieren:
+   - Android (Chrome): Menue (drei Punkte) -> "App installieren"
+     bzw. "Zum Startbildschirm hinzufuegen".
+   - iPhone (Safari): Teilen-Symbol -> "Zum Home-Bildschirm".
+4. App vom Startbildschirm starten - laeuft ab jetzt OFFLINE.
+
+Aenderungen kommen automatisch an, sobald du die App mal mit
+Internet oeffnest (sie aktualisiert sich im Hintergrund).
 
 WARUM EINMALIG HOCHLADEN?
 -------------------------
