@@ -16,10 +16,10 @@ const STATE_KEY = 'state';
 
 function blankState() {
   return {
-    products: [],          // {id, name, price, stock, minStock, soldTotal}
+    products: [],          // {id, name, price, stock, minStock, soldTotal, mitarbeiterVerzehr}
     cart: {},              // {productId: menge}  -> aktueller Verkauf
-    sales: [],             // {ts, items:[{id,name,price,qty}], total, invoice, paid}
-    settings: { shopName: 'Kiosk' }
+    sales: [],             // {ts, items:[{id,name,price,qty}], total, invoice, paid, employee}
+    settings: { shopName: 'Kiosk', mitarbeiter: [], aktiverMitarbeiter: '' }
   };
 }
 
@@ -177,12 +177,18 @@ function renderKasse() {
     </div>`;
     return;
   }
+  const emps = state.settings.mitarbeiter || [];
+  const aktiv = state.settings.aktiverMitarbeiter || '';
+  const empBar = emps.length > 0 ? `<div class="emp-bar">
+    <span class="emp-label">Mitarbeiter:</span>
+    ${emps.map(e => `<button class="emp-btn${e === aktiv ? ' emp-active' : ''}" data-act="set-employee" data-name="${esc(e)}">${esc(e)}</button>`).join('')}
+  </div>` : '';
   const tiles = state.products.map(tileHtml).join('');
   const count = cartCount();
-  v.innerHTML = `<div class="tiles">${tiles}</div>
+  v.innerHTML = `${empBar}<div class="tiles">${tiles}</div>
     <div class="checkout-bar" id="checkoutBar">
       <div class="cb-info">
-        <div class="cb-count">${count} Artikel im Verkauf</div>
+        <div class="cb-count">${count} Artikel im Verkauf${aktiv ? ` · <b>${esc(aktiv)}</b>` : ''}</div>
         <div class="cb-total">${eur(cartTotal())}</div>
       </div>
       <button class="cb-clear" data-act="clearcart" ${count ? '' : 'disabled'}>Leeren</button>
@@ -239,6 +245,7 @@ function renderProdukte() {
         <label>Mindest<input type="number" inputmode="numeric" step="1" min="0" data-field="minStock" data-id="${p.id}" value="${p.minStock ?? 0}"></label>
       </div>
       <div class="prow-foot">
+        <label class="mv-check"><input type="checkbox" data-field="mitarbeiterVerzehr" data-id="${p.id}" ${p.mitarbeiterVerzehr ? 'checked' : ''}> Mitarbeiter-Verzehr</label>
         <button class="del" data-act="del" data-id="${p.id}">🗑 Löschen</button>
       </div>
     </div>`).join('');
@@ -248,7 +255,8 @@ function renderProdukte() {
     <button class="btn-add" data-act="addproduct">＋ Produkt hinzufügen</button>
     ${rows || '<p class="muted">Noch keine Produkte. Füge oben eins hinzu oder importiere deine Excel-Liste.</p>'}
     <p class="hint"><b>Mindest</b> = Mindestbestand. Fällt der Bestand auf diesen Wert oder darunter,
-    erscheint das Produkt automatisch in der Nachbestell-Liste. Änderungen werden sofort gespeichert.</p>
+    erscheint das Produkt automatisch in der Nachbestell-Liste. <b>Mitarbeiter-Verzehr</b> markiert Produkte
+    für den separaten Abschnitt in der Wochenliste. Änderungen werden sofort gespeichert.</p>
   </div>`;
 }
 
@@ -374,20 +382,38 @@ function renderExcel() {
       (z.B. am Handy). Nutze hier einfach <b>Exportieren</b>, wann immer du die Excel-Datei brauchst.</p>`;
   }
 
+  const mitarbeiter = state.settings.mitarbeiter || [];
+  const empItems = mitarbeiter.map(e => `<div class="emp-item">
+    <span>${esc(e)}</span>
+    <button class="del-emp-btn" data-act="del-mitarbeiter" data-name="${esc(e)}">✕</button>
+  </div>`).join('');
+
   v.innerHTML = `<div class="section">
     <h2>Excel & Einstellungen</h2>
 
     <div class="card">
       <h3>📤 Export</h3>
+      <button class="btn green" data-act="export-wochenliste">📋 Wochenliste (KW-Format)</button>
       <button class="btn green" data-act="export">📊 Excel (.xlsx, berechnet)</button>
       <button class="btn gray" data-act="pdf">📄 PDF-Bericht</button>
       <div class="btn-row">
         <button class="btn gray" data-act="csv-sales">CSV: Verkäufe</button>
         <button class="btn gray" data-act="csv-products">CSV: Produkte</button>
       </div>
-      <p class="hint">Excel enthält vier Reiter: <b>Produkte</b> (mit Umsatz-Formeln), <b>Nachbestellung</b>,
-      <b>Verkäufe</b> (inkl. Rechnung/Status) und <b>Offene Rechnungen</b>. PDF ist ein druckfertiger Bericht.
-      CSV öffnet jede Tabellenkalkulation. Alle Exporte funktionieren <b>offline</b>.</p>
+      <p class="hint"><b>Wochenliste</b> erzeugt die wöchentliche Kassenliste im KW-Format mit Mitarbeiter-Spalten,
+      Tages-Mengen und automatischen Summen – passend zur Vorlage. Excel enthält vier weitere Reiter:
+      Produkte, Nachbestellung, Verkäufe und Offene Rechnungen. Alle Exporte funktionieren <b>offline</b>.</p>
+    </div>
+
+    <div class="card">
+      <h3>👷 Mitarbeiter</h3>
+      ${mitarbeiter.length ? `<div class="emp-list">${empItems}</div>` : '<p class="muted">Noch keine Mitarbeiter angelegt.</p>'}
+      <div class="emp-add-row">
+        <input id="mitarbeiterInput" type="text" placeholder="Name eingeben" autocomplete="off">
+        <button class="btn primary" data-act="add-mitarbeiter">＋ Hinzufügen</button>
+      </div>
+      <p class="hint">Mitarbeiter erscheinen als Spaltengruppen in der Wochenliste. In der <b>Kasse</b> kannst du
+      auswählen, wer gerade arbeitet – jeder Verkauf wird diesem Mitarbeiter zugeordnet.</p>
     </div>
 
     <div class="card">
@@ -459,7 +485,7 @@ function checkout() {
   }
   if (items.length === 0) return;
   const total = items.reduce((s, i) => s + i.qty * i.price, 0);
-  state.sales.push({ ts: new Date().toISOString(), items, total, invoice: null, paid: true });
+  state.sales.push({ ts: new Date().toISOString(), items, total, invoice: null, paid: true, employee: state.settings.aktiverMitarbeiter || '' });
   state.cart = {};
   saveState();
   renderCurrent();
@@ -481,7 +507,7 @@ function addToInvoice(name) {
   }
   if (items.length === 0) return;
   const total = items.reduce((s, i) => s + i.qty * i.price, 0);
-  state.sales.push({ ts: new Date().toISOString(), items, total, invoice: name, paid: false });
+  state.sales.push({ ts: new Date().toISOString(), items, total, invoice: name, paid: false, employee: state.settings.aktiverMitarbeiter || '' });
   state.cart = {};
   saveState();
   renderCurrent();
@@ -527,7 +553,7 @@ function openInvoiceCount() { return openInvoices().length; }
 function openInvoiceTotal() { return openInvoices().reduce((s, i) => s + i.total, 0); }
 
 function addProduct() {
-  const p = { id: uid(), name: '', price: 0, stock: 0, minStock: 0, soldTotal: 0 };
+  const p = { id: uid(), name: '', price: 0, stock: 0, minStock: 0, soldTotal: 0, mitarbeiterVerzehr: false };
   state.products.push(p);
   saveState(); renderProdukte();
   const el = document.querySelector(`.prow[data-id="${p.id}"] .pf-name`);
@@ -645,6 +671,215 @@ function exportExcel() {
     XLSX.writeFile(wb, name);
     toast('Excel-Datei erstellt');
   } catch (e) { alert('Export fehlgeschlagen: ' + e.message); }
+}
+
+/* =========================================================================
+   WOCHENLISTE (Kassenliste im KW-Format)
+   ========================================================================= */
+function getWeekNumber(d) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  return Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
+}
+
+function getWeekMonday(d) {
+  const date = new Date(d);
+  const day = date.getDay();
+  date.setDate(date.getDate() - (day === 0 ? 6 : day - 1));
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function buildWochenliste() {
+  const wb = XLSX.utils.book_new();
+  const moneyFmt = '#,##0.00 €';
+
+  const now = new Date();
+  const monday = getWeekMonday(now);
+  const kw = getWeekNumber(monday);
+
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return d;
+  });
+  const fmtDay = d => `${d.getDate()}/${d.getMonth() + 1}/${String(d.getFullYear()).slice(2)}`;
+
+  const employees = (state.settings.mitarbeiter || []).filter(e => e.trim());
+  if (employees.length === 0) employees.push('Mitarbeiter');
+
+  const numDays = 7;
+  const numEmp = employees.length;
+
+  const regular = state.products.filter(p => !p.mitarbeiterVerzehr);
+  const mv = state.products.filter(p => p.mitarbeiterVerzehr);
+
+  // Verkaufs-Lookup: employee -> dayIndex(0=Mo) -> productName -> qty
+  const monday0 = monday.getTime();
+  const weekEnd0 = monday0 + 7 * 86400000;
+  const lookup = {};
+  employees.forEach(emp => { lookup[emp] = {}; });
+
+  state.sales.forEach(sale => {
+    const t = new Date(sale.ts).getTime();
+    if (isNaN(t) || t < monday0 || t >= weekEnd0) return;
+    const emp = sale.employee || '';
+    if (!lookup[emp]) return;
+    const di = Math.floor((t - monday0) / 86400000);
+    if (di < 0 || di > 6) return;
+    if (!lookup[emp][di]) lookup[emp][di] = {};
+    sale.items.forEach(item => {
+      lookup[emp][di][item.name] = (lookup[emp][di][item.name] || 0) + item.qty;
+    });
+  });
+
+  const getQty = (emp, di, name) => (lookup[emp] && lookup[emp][di] && lookup[emp][di][name]) || 0;
+
+  const totalCols = 2 + numEmp * numDays * 2;
+  const empty = n => Array.from({ length: n }, () => '');
+
+  // Zeile 0: Kopfzeile mit Mitarbeiter-Namen
+  const row0 = empty(totalCols);
+  row0[0] = 'Kalenderwoche';
+  employees.forEach((emp, e) => { row0[2 + e * numDays * 2] = emp; });
+
+  // Zeile 1: KW, Datum, Tagesdaten
+  const row1 = empty(totalCols);
+  row1[0] = kw; row1[1] = 'Datum ->';
+  employees.forEach((emp, e) => {
+    days.forEach((d, di) => { row1[2 + e * numDays * 2 + di * 2] = fmtDay(d); });
+  });
+
+  // Zeile 2: Preis-Kopf, Menge/Summe-Köpfe
+  const row2 = empty(totalCols);
+  row2[1] = 'Preis';
+  employees.forEach((emp, e) => {
+    days.forEach((d, di) => {
+      row2[2 + e * numDays * 2 + di * 2] = 'Menge';
+      row2[2 + e * numDays * 2 + di * 2 + 1] = 'Summe';
+    });
+  });
+
+  const HEADER_ROWS = 3;
+
+  // Reguläre Produktzeilen
+  const regRows = regular.map(p => {
+    const row = empty(totalCols);
+    row[0] = p.name; row[1] = Number(p.price) || 0;
+    employees.forEach((emp, e) => {
+      days.forEach((d, di) => { row[2 + e * numDays * 2 + di * 2] = getQty(emp, di, p.name); });
+    });
+    return row;
+  });
+
+  // Mitarbeiter-Verzehr Header
+  const mvHeaderRow = empty(totalCols);
+  mvHeaderRow[0] = 'Mitarbeiter-Verzehr';
+
+  const mvStart = HEADER_ROWS + regular.length + 1;
+
+  // Mitarbeiter-Verzehr Produktzeilen
+  const mvRows = mv.map(p => {
+    const row = empty(totalCols);
+    row[0] = p.name; row[1] = Number(p.price) || 0;
+    employees.forEach((emp, e) => {
+      days.forEach((d, di) => { row[2 + e * numDays * 2 + di * 2] = getQty(emp, di, p.name); });
+    });
+    return row;
+  });
+
+  // Öffnungszeit-Zeile (Tagesgesamtumsatz)
+  const oeffRow = empty(totalCols);
+  oeffRow[0] = 'Öffnungszeit in Stunden'; oeffRow[1] = 'xxxxxxxxxx';
+  const oeffRowIdx = mvStart + mv.length;
+
+  const aoa = [row0, row1, row2, ...regRows, mvHeaderRow, ...mvRows, oeffRow];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+  // Formeln und Preisformat für alle Produktsektionen
+  [
+    { products: regular, rowStart: HEADER_ROWS },
+    { products: mv, rowStart: mvStart }
+  ].forEach(({ products, rowStart }) => {
+    products.forEach((p, pi) => {
+      const excelRow = rowStart + pi + 1;
+      const priceAddr = XLSX.utils.encode_cell({ r: rowStart + pi, c: 1 });
+      if (ws[priceAddr]) ws[priceAddr].z = moneyFmt;
+      employees.forEach((emp, e) => {
+        days.forEach((d, di) => {
+          const mc = 2 + e * numDays * 2 + di * 2;
+          const sc = mc + 1;
+          ws[XLSX.utils.encode_col(sc) + excelRow] = {
+            t: 'n', f: `${XLSX.utils.encode_col(mc)}${excelRow}*$B${excelRow}`, z: moneyFmt
+          };
+        });
+      });
+    });
+  });
+
+  // Öffnungszeit-Formeln (Summe aller Summe-Spalten pro Tag pro Mitarbeiter)
+  const oeffExcelRow = oeffRowIdx + 1;
+  employees.forEach((emp, e) => {
+    days.forEach((d, di) => {
+      const sc = 2 + e * numDays * 2 + di * 2 + 1;
+      const sl = XLSX.utils.encode_col(sc);
+      const parts = [];
+      if (regular.length > 0) parts.push(`${sl}${HEADER_ROWS + 1}:${sl}${HEADER_ROWS + regular.length}`);
+      if (mv.length > 0) parts.push(`${sl}${mvStart + 1}:${sl}${mvStart + mv.length}`);
+      if (parts.length) ws[sl + oeffExcelRow] = { t: 'n', f: `SUM(${parts.join(',')})`, z: moneyFmt };
+    });
+  });
+
+  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: oeffRowIdx, c: totalCols - 1 } });
+
+  // Zell-Zusammenführungen
+  const merges = [];
+  employees.forEach((emp, e) => {
+    const sc = 2 + e * numDays * 2;
+    merges.push({ s: { r: 0, c: sc }, e: { r: 0, c: sc + numDays * 2 - 1 } });
+    days.forEach((d, di) => {
+      const dc = sc + di * 2;
+      merges.push({ s: { r: 1, c: dc }, e: { r: 1, c: dc + 1 } });
+    });
+  });
+  ws['!merges'] = merges;
+
+  // Spaltenbreiten
+  const cols = [{ wch: 32 }, { wch: 14 }];
+  for (let i = 0; i < numEmp * numDays; i++) { cols.push({ wch: 7 }); cols.push({ wch: 13 }); }
+  ws['!cols'] = cols;
+
+  XLSX.utils.book_append_sheet(wb, ws, `KW ${kw}`);
+  return wb;
+}
+
+function exportWochenliste() {
+  try {
+    const wb = buildWochenliste();
+    const sheetName = wb.SheetNames[0];
+    XLSX.writeFile(wb, `Kassenliste_${sheetName.replace(' ', '')}_${new Date().getFullYear()}.xlsx`);
+    toast('Wochenliste erstellt');
+  } catch (e) { alert('Export fehlgeschlagen: ' + e.message); }
+}
+
+/* ---------- Mitarbeiter verwalten ---------------------------------------- */
+function addMitarbeiter() {
+  const inp = document.getElementById('mitarbeiterInput');
+  if (!inp) return;
+  const name = inp.value.trim();
+  if (!name) { inp.focus(); return; }
+  if ((state.settings.mitarbeiter || []).includes(name)) { toast('Name bereits vorhanden'); return; }
+  state.settings.mitarbeiter = [...(state.settings.mitarbeiter || []), name];
+  inp.value = '';
+  saveState(); renderExcel();
+  toast('„' + name + '" hinzugefügt');
+}
+
+function delMitarbeiter(name) {
+  state.settings.mitarbeiter = (state.settings.mitarbeiter || []).filter(m => m !== name);
+  if (state.settings.aktiverMitarbeiter === name) state.settings.aktiverMitarbeiter = '';
+  saveState(); renderExcel();
 }
 
 function downloadTemplate() {
@@ -778,7 +1013,8 @@ function importWorkbook(wb) {
       price: parseNum(row[priceCol]),
       stock: stockCol > -1 ? parseNum(row[stockCol], true) : 0,
       minStock: minCol > -1 ? parseNum(row[minCol], true) : 0,
-      soldTotal: 0
+      soldTotal: 0,
+      mitarbeiterVerzehr: false
     });
   }
 
@@ -918,6 +1154,7 @@ document.addEventListener('click', (e) => {
     case 'addproduct': addProduct(); break;
     case 'del': delProduct(id); break;
     case 'export': exportExcel(); break;
+    case 'export-wochenliste': exportWochenliste(); break;
     case 'csv-sales': exportSalesCSV(); break;
     case 'csv-products': exportProductsCSV(); break;
     case 'pdf': exportPDF(); break;
@@ -928,6 +1165,11 @@ document.addEventListener('click', (e) => {
     case 'disconnect': disconnectFile(); break;
     case 'clearsales': clearSales(); break;
     case 'resetall': resetAll(); break;
+    case 'set-employee':
+      state.settings.aktiverMitarbeiter = el.dataset.name === state.settings.aktiverMitarbeiter ? '' : el.dataset.name;
+      saveState(); renderKasse(); break;
+    case 'add-mitarbeiter': addMitarbeiter(); break;
+    case 'del-mitarbeiter': delMitarbeiter(el.dataset.name); break;
   }
 });
 
@@ -941,6 +1183,7 @@ document.addEventListener('change', (e) => {
     else if (field === 'price') p.price = parseNum(f.value);
     else if (field === 'stock') p.stock = parseNum(f.value, true);
     else if (field === 'minStock') p.minStock = parseNum(f.value, true);
+    else if (field === 'mitarbeiterVerzehr') p.mitarbeiterVerzehr = f.checked;
     saveState(); updateTopbar(); updateReorderBadge();
     return;
   }
@@ -954,6 +1197,11 @@ document.addEventListener('change', (e) => {
     handleImportFile(e.target.files[0]);
     e.target.value = '';
   }
+});
+
+// Enter-Taste im Mitarbeiter-Eingabefeld
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'mitarbeiterInput') { e.preventDefault(); addMitarbeiter(); }
 });
 
 // Daten sichern, wenn die App in den Hintergrund geht oder geschlossen wird

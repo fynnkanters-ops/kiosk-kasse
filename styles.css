@@ -119,7 +119,7 @@ body{
   background:var(--bg);border:1px solid var(--line);color:var(--text);
   border-radius:10px;padding:10px;font-size:1rem;width:100%;
 }
-.prow .prow-foot{display:flex;justify-content:flex-end}
+.prow .prow-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .prow .del{background:none;border:1px solid var(--line);color:var(--red);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.9rem}
 
 /* ---------- Buttons / generic ---------- */
@@ -205,3 +205,42 @@ body{
 }
 .modal-actions{display:flex;gap:10px}
 .modal-actions .btn{margin-bottom:0}
+
+/* ---------- Mitarbeiter-Bar (Kasse) ------------------------------------ */
+.emp-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);
+  position:sticky;top:60px;z-index:10;
+}
+.emp-label{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.emp-btn{
+  background:var(--bg3);color:var(--text);border:none;border-radius:10px;
+  padding:7px 14px;font-size:.9rem;font-weight:600;cursor:pointer;
+  touch-action:manipulation;transition:background .15s;
+}
+.emp-btn.emp-active{background:var(--accent);color:#fff}
+.emp-btn:active{opacity:.8}
+
+/* ---------- Mitarbeiter-Verwaltung (Excel-Tab) ------------------------- */
+.emp-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.emp-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+}
+.del-emp-btn{
+  background:none;border:none;color:var(--red);font-size:1rem;cursor:pointer;
+  padding:2px 6px;border-radius:6px;
+}
+.del-emp-btn:hover{background:rgba(220,38,38,.12)}
+.emp-add-row{display:flex;gap:8px;margin-bottom:8px}
+.emp-add-row input{
+  flex:1;background:var(--bg);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:11px;font-size:.95rem;
+}
+.emp-add-row .btn{width:auto;flex:0 0 auto;margin-bottom:0;padding:11px 16px}
+
+/* ---------- Mitarbeiter-Verzehr Checkbox (Produkte) -------------------- */
+.mv-check{
+  display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);cursor:pointer;
+}
+.mv-check input[type="checkbox"]{accent-color:var(--amber);width:16px;height:16px;cursor:pointer}
